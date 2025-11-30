@@ -2,22 +2,21 @@
 
 namespace Database\Factories;
 
+use App\Models\Order;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Order>
- */
 class OrderFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
-    public function definition(): array
+    protected $model = Order::class;
+
+    public function definition()
     {
         return [
-            //
+            'order_number' => $this->faker->unique()->bothify('ORD-#####'),
+            'customer_number' => $this->faker->bothify('CUST-###'),
+            'status' => $this->faker->randomElement(['pending','processing','shipped','delivered','cancelled']),
+            'notes' => $this->faker->optional()->sentence(),
+            'total' => $this->faker->randomFloat(2, 10, 500),
         ];
     }
 }

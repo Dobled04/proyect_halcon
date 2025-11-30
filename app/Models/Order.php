@@ -7,6 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    /** @use HasFactory<\Database\Factories\OrderFactory> */
     use HasFactory;
+
+    protected $fillable = [
+        'order_number',
+        'customer_number',
+        'status',
+        'notes',
+        'total',
+    ];
+
+    protected $casts = [
+        'total' => 'decimal:2',
+    ];
 }
