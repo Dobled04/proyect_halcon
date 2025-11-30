@@ -1,9 +1,11 @@
 <?php
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up()
     {
         Schema::create('clientes', function (Blueprint $table) {
@@ -13,6 +15,7 @@ return new class extends Migration {
             $table->string('telefono')->nullable();
             $table->text('direccion')->nullable();
             $table->enum('estado', ['activo', 'inactivo'])->default('activo');
+            $table->string('imagen')->nullable(); // ✅ Campo imagen incluido
             $table->timestamps();
         });
     }

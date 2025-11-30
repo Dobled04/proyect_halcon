@@ -25,16 +25,10 @@ class Pedido extends Model
         'total' => 'decimal:2'
     ];
 
-    // Relación con Cliente
+    // Relación con cliente
     public function cliente()
     {
         return $this->belongsTo(Cliente::class);
-    }
-
-    // Relación con Detalles de Pedido (si tienes)
-    public function detalles()
-    {
-        return $this->hasMany(Pedido::class);
     }
 
     // Generar número de pedido automáticamente

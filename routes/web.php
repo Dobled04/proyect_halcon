@@ -22,3 +22,21 @@ Route::prefix('admin')
 Route::get('/home', function () {
     return redirect('/admin/clientes');
 })->name('home');
+// ==========================================
+// RUTAS API TEMPORALES
+// ==========================================
+
+Route::prefix('api')->group(function () {
+    // Ruta de prueba
+    Route::get('/test', function () {
+        return response()->json([
+            'success' => true,
+            'message' => '✅ API funciona correctamente',
+            'timestamp' => now()->toDateTimeString()
+        ]);
+    });
+    
+    // Rutas de consulta de pedidos
+    Route::get('/consulta/{numero}/{cliente}', [App\Http\Controllers\Api\PedidoController::class, 'consultaPublica']);
+    Route::get('/consulta', [App\Http\Controllers\Api\PedidoController::class, 'consultaPorQuery']);
+});

@@ -11,10 +11,10 @@ return new class extends Migration
         Schema::create('pedidos', function (Blueprint $table) {
             $table->id();
             $table->foreignId('cliente_id')->constrained()->onDelete('cascade');
-            $table->string('numero_pedido')->unique();
+            $table->string('numero_pedido')->unique(); // ✅ Campo incluido
             $table->date('fecha_pedido');
             $table->date('fecha_entrega')->nullable();
-            $table->enum('estado', ['pendiente', 'procesando', 'completado', 'cancelado'])->default('pendiente');
+            $table->enum('estado', ['pendiente', 'procesando', 'enviado', 'entregado', 'cancelado'])->default('pendiente');
             $table->decimal('total', 10, 2)->default(0);
             $table->text('observaciones')->nullable();
             $table->timestamps();

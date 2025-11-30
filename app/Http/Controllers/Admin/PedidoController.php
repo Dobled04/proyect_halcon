@@ -26,19 +26,25 @@ class PedidoController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'cliente_id' => 'required|exists:clientes,id',
             'fecha_pedido' => 'required|date',
             'fecha_entrega' => 'nullable|date|after_or_equal:fecha_pedido',
-            'estado' => 'required|in:pendiente,procesando,completado,cancelado',
+            'estado' => 'required|in:pendiente,procesando,enviado,entregado,cancelado',
             'total' => 'required|numeric|min:0',
             'observaciones' => 'nullable|string|max:500',
+            'numero_pedido' => 'nullable|string|unique:pedidos,numero_pedido', // ✅ Campo agregado
         ]);
 
-        Pedido::create($request->all());
+        // Generar número de pedido automáticamente si no se proporciona
+        if (empty($data['numero_pedido'])) {
+            $data['numero_pedido'] = 'PED-' . date('Ymd') . '-' . str_pad(Pedido::count() + 1, 3, '0', STR_PAD_LEFT);
+        }
+
+        Pedido::create($data);
 
         return redirect()->route('admin.pedidos.index')
-            ->with('success', 'Pedido creado correctamente.');
+            ->with('success', 'Pedido creado exitosamente.');
     }
 
     public function show(Pedido $pedido)
@@ -55,19 +61,20 @@ class PedidoController extends Controller
 
     public function update(Request $request, Pedido $pedido)
     {
-        $request->validate([
+        $data = $request->validate([
             'cliente_id' => 'required|exists:clientes,id',
             'fecha_pedido' => 'required|date',
             'fecha_entrega' => 'nullable|date|after_or_equal:fecha_pedido',
-            'estado' => 'required|in:pendiente,procesando,completado,cancelado',
+            'estado' => 'required|in:pendiente,procesando,enviado,entregado,cancelado',
             'total' => 'required|numeric|min:0',
             'observaciones' => 'nullable|string|max:500',
+            'numero_pedido' => 'nullable|string|unique:pedidos,numero_pedido,' . $pedido->id, // ✅ Campo agregado con excepción
         ]);
 
-        $pedido->update($request->all());
+        $pedido->update($data);
 
         return redirect()->route('admin.pedidos.index')
-            ->with('success', 'Pedido actualizado correctamente.');
+            ->with('success', 'Pedido actualizado exitosamente.');
     }
 
     public function destroy(Pedido $pedido)
@@ -75,6 +82,6 @@ class PedidoController extends Controller
         $pedido->delete();
 
         return redirect()->route('admin.pedidos.index')
-            ->with('success', 'Pedido eliminado correctamente.');
+            ->with('success', 'Pedido eliminado exitosamente.');
     }
 }

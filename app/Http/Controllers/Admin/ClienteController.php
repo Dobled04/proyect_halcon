@@ -3,22 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cliente;
 use Illuminate\Http\Request;
-use App\Models\Cliente; // Añade esta línea
+use Illuminate\Support\Facades\Storage;
 
 class ClienteController extends Controller
 {
     public function index()
     {
-        // Obtener todos los clientes de la base de datos
-        $clientes = Cliente::paginate(10);
-        
-        // O si quieres paginación (recomendado para muchos registros):
-        // $clientes = Cliente::paginate(10);
-        
-        // O si necesitas contar los pedidos de cada cliente:
-        // $clientes = Cliente::withCount('pedidos')->get();
-        
+        // Cargar el conteo de pedidos para optimizar
+        $clientes = Cliente::withCount('pedidos')->paginate(10);
         return view('admin.clientes.index', compact('clientes'));
     }
 
@@ -26,57 +20,72 @@ class ClienteController extends Controller
     {
         return view('admin.clientes.create');
     }
-
+    
     public function store(Request $request)
     {
-        // Validación básica
-        $request->validate([
-            'nombre' => 'required|string|max:255',
+        $data = $request->validate([
+            'nombre' => 'required|string|max:100',
             'email' => 'required|email|unique:clientes,email',
             'telefono' => 'nullable|string|max:20',
+            'direccion' => 'nullable|string',
+            'estado' => 'required|in:activo,inactivo',
+            'imagen' => 'nullable|image|max:2048'
         ]);
 
-        // Crear el cliente
-        Cliente::create($request->all());
+        if ($request->hasFile('imagen')) {
+            $data['imagen'] = $request->file('imagen')->store('clientes', 'public');
+        }
 
+        Cliente::create($data);
         return redirect()->route('admin.clientes.index')
-            ->with('success', 'Cliente creado correctamente.');
+            ->with('success', 'Cliente creado exitosamente');
     }
 
-    public function show($id)
+    public function show(Cliente $cliente)
     {
-        $cliente = Cliente::findOrFail($id);
+        // Cargar los pedidos del cliente para la vista show
+        $cliente->load(['pedidos' => function($query) {
+            $query->latest();
+        }]);
+        
         return view('admin.clientes.show', compact('cliente'));
     }
-
-    public function edit($id)
+    
+    public function edit(Cliente $cliente)
     {
-        $cliente = Cliente::findOrFail($id);
         return view('admin.clientes.edit', compact('cliente'));
     }
-
-    public function update(Request $request, $id)
+    
+    public function update(Request $request, Cliente $cliente)
     {
-        $cliente = Cliente::findOrFail($id);
-        
-        $request->validate([
-            'nombre' => 'required|string|max:255',
-            'email' => 'required|email|unique:clientes,email,' . $cliente->id,
+        $data = $request->validate([
+            'nombre' => 'required|string|max:100',
+            'email' => 'required|email|unique:clientes,email,'.$cliente->id,
             'telefono' => 'nullable|string|max:20',
+            'direccion' => 'nullable|string',
+            'estado' => 'required|in:activo,inactivo',
+            'imagen' => 'nullable|image|max:2048'
         ]);
 
-        $cliente->update($request->all());
+        if ($request->hasFile('imagen')) {
+            if ($cliente->imagen) {
+                Storage::disk('public')->delete($cliente->imagen);
+            }
+            $data['imagen'] = $request->file('imagen')->store('clientes', 'public');
+        }
 
+        $cliente->update($data);
         return redirect()->route('admin.clientes.index')
-            ->with('success', 'Cliente actualizado correctamente.');
+            ->with('success', 'Cliente actualizado exitosamente');
     }
 
-    public function destroy($id)
+    public function destroy(Cliente $cliente)
     {
-        $cliente = Cliente::findOrFail($id);
+        if ($cliente->imagen) {
+            Storage::disk('public')->delete($cliente->imagen);
+        }
         $cliente->delete();
-
         return redirect()->route('admin.clientes.index')
-            ->with('success', 'Cliente eliminado correctamente.');
+            ->with('success', 'Cliente eliminado exitosamente');
     }
 }
