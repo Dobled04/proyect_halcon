@@ -1,11 +1,24 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\ClienteController;
-use App\Http\Controllers\Admin\PedidoController;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Admin\ClienteController;  // ✅ IMPORTS
+use App\Http\Controllers\Admin\PedidoController;   // ✅ IMPORTS
+use App\Http\Controllers\HomeController;
 
-Route::prefix('admin')->middleware(['auth'])->group(function () {
-    Route::resource('clientes', ClienteController::class);
-    Route::resource('pedidos', PedidoController::class);
+Route::get('/', function () {
+    return view('welcome');
 });
 
-require __DIR__.'/auth.php';
+Auth::routes();
+
+Route::prefix('admin')
+    ->middleware(['auth'])
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('clientes', ClienteController::class);
+        Route::resource('pedidos', PedidoController::class);
+    });
+
+Route::get('/home', function () {
+    return redirect('/admin/clientes');
+})->name('home');
